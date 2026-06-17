@@ -1,0 +1,21 @@
+
+.group-card{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:12px;
+    border-radius:12px;
+    border:1px solid var(--soft-border);
+    background:var(--card);
+    transition:transform 180ms ease,box-shadow 180ms ease}
+.group-card:hover{
+    transform:translateY(-6px);
+    box-shadow:var(--shadow-md)}
+.group-meta h3{margin:0}
+.member-badge{
+    background:#eef2f7;
+    padding:6px 10px;
+    border-radius:999px;
+    font-size:13px}
+
+@media (max-width:900px){.group-list{grid-template-columns:1fr}}

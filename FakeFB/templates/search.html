@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="card">
+  <h2>Хайлтын үр дүн</h2>
+  {% if query %}
+    <p class="muted">"{{ query }}" гэсэн хайлтанд олдсон үр дүн.</p>
+  {% else %}
+    <p class="muted">Хайлт хийх үг оруулна уу.</p>
+  {% endif %}
+</div>
+
+{% if query %}
+  <div class="card">
+    <h3>Post</h3>
+    {% if posts.exists %}
+      {% for post in posts %}
+        <div class="card post-card">
+          <div class="post-meta">
+            <div><strong>{{ post.author.username }}</strong></div>
+            <time class="muted">{{ post.created_at|date:"Y-m-d H:i" }}</time>
+          </div>
+          <p>{{ post.content|truncatechars:140 }}</p>
+        </div>
+      {% endfor %}
+    {% else %}
+      <p class="muted">Тухайн хайлтанд тохирох Post олдсонгүй.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h3>Групп</h3>
+    {% if groups.exists %}
+      <div class="group-list">
+      {% for group in groups %}
+        <div class="group-card">
+          <div>
+            <h3><a href="{% url 'group_detail' group.pk %}">{{ group.name }}</a></h3>
+            <p class="muted">{{ group.description|truncatechars:80 }}</p>
+          </div>
+          <a href="{% url 'group_detail' group.pk %}" class="btn btn-primary">Оролцох</a>
+        </div>
+      {% endfor %}
+      </div>
+    {% else %}
+      <p class="muted">Тухайн хайлтанд тохирох групп олдсонгүй.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h3>Хэрэглэгч</h3>
+    {% if users.exists %}
+      {% for profile_user in users %}
+        <div class="group-card">
+          <div class="user_info">
+             {% if profile_user.avatar %}
+                <img src="{{ profile_user.avatar.url }}" class="post-avatar" alt="{{ profile_user.username }}">
+             {% else %}
+                <div class="post-avatar" aria-hidden="true">{{ profile_user.username|first|upper }}</div>
+             {% endif %}
+                 <h3><a href="{% url 'profile' profile_user.username %}">{{ profile_user.username }}</a></h3>
+          </div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <p class="muted">Тухайн хайлтанд тохирох хэрэглэгч олдсонгүй.</p>
+    {% endif %}
+  </div>
+{% endif %}
+
+{% endblock %}

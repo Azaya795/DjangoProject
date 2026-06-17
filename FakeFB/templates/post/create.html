@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="card">
+    <h2>{{ group.name }} — Post оруулах</h2>
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div class="profile-actions">
+          <button type="submit" class="btn btn-primary">Нийтлэх</button>
+          <a href="{% url 'group_detail' group.pk %}" class="btn btn-gray">Буцах</a>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

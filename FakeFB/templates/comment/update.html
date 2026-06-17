@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card">
+    <h2>Коммент засах</h2>
+    <p class="muted">Коммент: {{ comment.post.content|truncatechars:50 }}</p>
+    <form method="POST">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div class="profile-actions">
+            <button type="submit" class="btn btn-primary">Хадгалах</button>
+            <a href="{% url 'group_detail' comment.post.group.pk %}" class="btn btn-gray">Буцах</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

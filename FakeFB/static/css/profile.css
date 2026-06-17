@@ -1,0 +1,41 @@
+.profile-hero{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  border-radius:var(--radius);
+  overflow:hidden}
+.profile-avatar{
+  width:96px;
+  height:96px;
+  border-radius:50%;
+  object-fit:cover;
+  background:linear-gradient(90deg, #eef2f7, #dbeafe);
+  position:relative;
+  top:-40px;
+  margin-left:24px;
+  border:6px solid var(--card);}
+.profile-header{
+  display:flex;
+  align-items:center;
+  gap:16px;
+  padding:0 16px}
+.profile-info{flex:1}
+.profile-stats{
+  display:flex; 
+  gap:12px;
+  margin-top:12px}
+.profile-stat{
+  background:rgba(0,0,0,0.03);
+  padding:8px 12px;
+  border-radius:10px;
+  text-align:center}
+.profile-actions{display:flex;gap:8px}
+.profile-avatar:hover{
+  transform:translateY(-4px);
+  box-shadow:var(--shadow-md)}
+.profile-bio{color:var(--muted)}
+
+@media (max-width:600px){
+  .profile-header{flex-direction:column;align-items:flex-start;padding:0 12px}
+  .profile-avatar{top:-30px;margin-left:12px;width:72px;height:72px}
+}

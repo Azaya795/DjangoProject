@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="card profile-hero">
+  <div class="profile-header">
+    {% if profile_user.avatar %}
+      <img src="{{ profile_user.avatar.url }}" class="profile-avatar" alt="{{ profile_user.username }} avatar">
+    {% else %}
+      <div class="profile-avatar" aria-hidden="true">{{ profile_user.username|first|upper }}</div>
+    {% endif %}
+
+    <div class="profile-info">
+      <h2>{{ profile_user.username }}</h2>
+      {% if profile_user.first_name %}<p class="profile-bio">{{ profile_user.first_name }} {{ profile_user.last_name }}</p>{% endif %}
+      {% if profile_user.bio %}<p class="profile-bio">{{ profile_user.bio }}</p>{% endif %}
+      <p class="profile-bio">Бүртгүүлсэн: {{ profile_user.created_at|date:"Y-m-d" }}</p>
+
+      <div class="profile-stats">
+        <div class="profile-stat"><div>{{ posts.count }}</div><div class="muted">Пост</div></div>
+        <div class="profile-stat"><div>{{ groups.count }}</div><div class="muted">Групп</div></div>
+      </div>
+    </div>
+
+    <div class="profile-actions">
+      {% if is_own_profile %}
+        <a href="{% url 'profile_edit' %}" class="btn btn-gray">Засах</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<h3>{{ profile_user.username }}-ын постууд</h3>
+
+{% if posts %}
+  {% for post in posts %}
+    <article id="post-{{ post.pk }}" class="card post-card" data-post-id="{{ post.pk }}">
+      <div class="post-meta">
+        <div class="meta-left">
+          {% if post.author.avatar %}
+            <img src="{{ post.author.avatar.url }}" class="post-avatar" alt="{{ post.author.username }}">
+          {% else %}
+            <div class="post-avatar" aria-hidden="true">{{ post.author.username|first|upper }}</div>
+          {% endif %}
+          <div class="author-info"><strong>{{ post.author.username }}</strong> <span class="muted">· <a href="{% url 'group_detail' post.group.pk %}">{{ post.group.name }}</a></span></div>
+        </div>
+        <time class="muted">{{ post.created_at|date:"Y-m-d H:i" }}</time>
+        <details class="action-menu">
+          <summary class="action-toggle">⋯</summary>
+          <ul>
+            {% if is_own_profile %}
+              <li><a href="{% url 'post_update' post.pk %}">Edit</a></li>
+              <li><a href="{% url 'post_delete' post.pk %}" onclick="return confirm('Устгах уу?')">Delete</a></li>
+            {% endif %}
+          </ul>
+        </details>
+      </div>
+
+      <p>{{ post.content }}</p>
+
+      {% if post.image %}
+        <img src="{{ post.image.url }}" class="post-image" alt="Post image">
+      {% endif %}
+
+      <div class="post-actions">
+        <a href="{% url 'like_toggle' post.pk %}" class="btn btn-gray">♥ {{ post.like_count }}</a>
+        <span class="muted">💬 {{ post.comment_count }}</span>
+      </div>
+    </article>
+  {% endfor %}
+{% else %}
+  <div class="card" aria-live="polite"><p class="muted">Одоохондоо пост байхгүй байна.</p></div>
+{% endif %}
+
+<h3>Нэгдсэн группүүд</h3>
+{% for membership in groups %}
+  <div class="card group-card">
+    <div class="group-meta">
+      <a href="{% url 'group_detail' membership.group.pk %}" class="profile-link">{{ membership.group.name }}</a>
+    </div>
+    {% if membership.role == 'admin' %}
+       <form method="POST" action="{% url 'group_delete' membership.group.pk %}" style="display:inline">{% csrf_token %}<button class="btn btn-danger">Устгах</button></form>
+    {% else %}
+       <form method="POST" action="{% url 'group_leave' membership.group.pk %}" style="display:inline">{% csrf_token %}<button class="btn btn-gray">Гарах</button></form>
+    {% endif %}
+  </div>
+{% endfor %}
+
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block content %}
+
+{% if posts %}
+    {% for post in posts %}
+        <article id="post-{{ post.pk }}" class="card post-card" data-post-id="{{ post.pk }}">
+                <div class="post-meta">
+                        <div class="meta-left">
+                                {% if post.author.avatar %}
+                                    <img src="{{ post.author.avatar.url }}" class="post-avatar" alt="{{ post.author.username }}">
+                                {% else %}
+                                    <div class="post-avatar" aria-hidden="true">{{ post.author.username|first|upper }}</div>
+                                {% endif %}
+                                <div class="author-info">
+                                    <strong>{{ post.author.username }}</strong>
+                                    <span class="muted">· <a href="{% url 'group_detail' post.group.pk %}">{{ post.group.name }}</a></span>
+                                </div>
+                        </div>
+                        <div class="meta-right">
+                                <time class="muted">{{ post.created_at|date:"Y-m-d H:i" }}</time>
+                                {% if post.location %}
+                                    <span class="muted">· {{ post.location }}</span>
+                                {% endif %}
+                                {% if post.author == user %}
+                                    <details class="action-menu">
+                                        <summary class="action-toggle">⋯</summary>
+                                        <ul>
+                                            <li><a href="{% url 'post_update' post.pk %}">Edit</a></li>
+                                            <li><a href="{% url 'post_delete' post.pk %}" onclick="return confirm('Устгах уу?')">Delete</a></li>
+                                        </ul>
+                                    </details>
+                                {% endif %}
+                        </div>
+                </div>
+
+        <p>{{ post.content }}</p>
+
+        {% if post.image %}
+            <img src="{{ post.image.url }}" class="post-image" alt="Post image" />
+        {% endif %}
+
+        <div class="post-actions">
+            <a href="{% url 'like_toggle' post.pk %}" class="btn btn-gray">♥ {{ post.like_count }}</a>
+            <span class="muted">💬 {{ post.comment_count }} коммент</span>
+        </div>
+
+                <div class="comment-section">
+                        <div class="comment-list">
+                                {% for comment in post.comments.all %}
+                                     <div class="comment-item">
+                                                {% if comment.author.avatar %}
+                                                    <img src="{{ comment.author.avatar.url }}" class="comment-avatar" alt="{{ comment.author.username }}">
+                                                {% else %}
+                                                    <div class="comment-avatar" aria-hidden="true">{{ comment.author.username|first|upper }}</div>
+                                                {% endif %}
+                                                <div class="comment-body">
+                                                    <strong class="muted">{{ comment.author.username }}</strong>
+                                                    <div>{{ comment.content }}</div>
+                                                </div>
+                                                {% if comment.author == user %}
+                                                    <details class="action-menu">
+                                                        <summary class="action-toggle">⋯</summary>
+                                                        <ul>
+                                                            <li><a href="{% url 'comment_update' comment.pk %}">Edit</a></li>
+                                                            <li><a href="{% url 'comment_delete' comment.pk %}">Delete</a></li>
+                                                        </ul>
+                                                    </details>
+                                                {% endif %}
+                                        </div>
+                                {% endfor %}
+                        </div>
+
+                        <form method="POST" action="{% url 'comment_create' post.pk %}" class="comment-form">
+                                {% csrf_token %}
+                                {% if user.avatar %}
+                                    <img src="{{ user.avatar.url }}" class="comment-avatar" alt="{{ user.username }}">
+                                {% else %}
+                                    <div class="comment-avatar" aria-hidden="true">{{ user.username|first|upper }}</div>
+                                {% endif %}
+                                <input type="text" name="content" placeholder="Коммент бичих..." class="floating-input" required />
+                                <button type="submit" class="btn btn-primary">Илгээх</button>
+                        </form>
+                </div>
+    </article>
+    {% endfor %}
+{% else %}
+    <div class="card text-center muted">
+        <p>Одоохондоо пост байхгүй байна.</p>
+        <a href="{% url 'group_list' %}" class="btn btn-primary mt-12">Групп хайх</a>
+    </div>
+{% endif %}
+
+{% endblock %}

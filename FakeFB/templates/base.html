@@ -1,0 +1,90 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FakeFB</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/profile.css' %}">
+    <link rel="stylesheet" href="{% static 'css/groups.css' %}">
+    <link rel="stylesheet" href="{% static 'css/forms.css' %}">
+    <link rel="stylesheet" href="{% static 'css/notifications.css' %}">
+</head>
+<body>
+
+<header class="top-nav">
+    <div class="nav-left">
+        <a href="{% url 'home' %}" class="logo">FakeFB</a>
+    </div>
+    <div class="nav-center">
+        <form action="{% url 'search' %}" method="GET" class="search-form" role="search">
+            <input aria-label="Search" name="q" placeholder="Хайх..." class="search-input">
+        </form>
+    </div>
+    <div class="nav-right">
+        <div class="notif">
+            <a href="{% url 'notifications' %}">мэдэгдэл</a>
+        </div>
+        {% if user.is_authenticated %}
+            <div class="profile-dropdown" aria-haspopup="true">
+                <button class="profile-toggle">{{ user.username }}</button>
+                <div class="profile-menu">
+                    <a href="{% url 'profile' user.username %}">Профайл</a>
+                    <a href="{% url 'group_list' %}">Группүүд</a>
+                    <a href="{% url 'logout' %}">Гарах</a>
+                </div>
+            </div>
+        {% else %}
+            <a class="btn btn-primary" href="{% url 'login' %}">Нэвтрэх</a>
+        {% endif %}
+    </div>
+</header>
+
+<main class="container">
+    {% if messages %}
+    <div class="messages">
+        {% for message in messages %}
+            <div class="message {{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+</main>
+
+<script>
+
+document.addEventListener('click', function(e){
+  var toggle = document.querySelector('.profile-toggle');
+  if(!toggle) return;
+  var menu = document.querySelector('.profile-menu');
+  if(e.target === toggle) {
+    menu.classList.toggle('open');
+  } else if(!e.target.closest('.profile-dropdown')) {
+    menu.classList.remove('open');
+  }
+});
+
+document.addEventListener('click', function(e){
+  if(e.target.classList && e.target.classList.contains('pw-toggle')){
+    var btn = e.target;
+    var group = btn.closest('.form-group');
+    if(!group) return;
+    var input = group.querySelector('input[type="password"], input[type="text"], input[type="password"][data-pw]');
+    if(!input) return;
+    if(input.type === 'password'){
+      input.type = 'text';
+      btn.setAttribute('aria-pressed','true');
+      btn.textContent = '👁';
+    } else {
+      input.type = 'password';
+      btn.setAttribute('aria-pressed','false');
+      btn.textContent = '👁';
+    }
+  }
+});
+</script>
+
+</body>
+</html>

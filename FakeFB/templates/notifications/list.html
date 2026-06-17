@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}Мэдэгдэл{% endblock %}
+
+{% block content %}
+
+<h2 class="notif">Мэдэгдэл</h2>
+
+{% if notifications %}
+
+<ul class="notification-list">
+
+    {% for notification in notifications %}
+
+    <li class="notification-item {% if not notification.is_read %}unread{% endif %}">
+
+        <a class="notif-link" href="{% url 'notification_redirect' notification.id %}">
+            {{ notification.message }}
+
+            <span class="muted">
+                {{ notification.created_at|date:"Y-m-d H:i" }}
+            </span>
+        </a>
+        {% if notification.notification_type == 'join_request' %}
+
+            <div class="group-notif-actions">
+
+                    <a class="btn btn-success"
+                        href="{% url 'accept_join_request' notification.id %}">
+                        Accept
+                    </a>
+
+                    <a class="btn btn-danger"
+                        href="{% url 'decline_join_request' notification.id %}">
+                        Decline
+                    </a>
+
+            </div>
+
+        {% endif %} 
+       
+    </li>
+
+    {% endfor %}
+
+</ul>
+
+{% else %}
+<p>Мэдэгдэл байхгүй байна.</p>
+{% endif %}
+
+{% endblock %}
